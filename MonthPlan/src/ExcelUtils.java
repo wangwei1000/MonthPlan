@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 
 public class ExcelUtils {
@@ -126,6 +127,29 @@ public class ExcelUtils {
     }
 
     /**
+     * 根据表头名称获取列号
+     */
+    public static int getRowIndexByHeader(Worksheet workSheet, String headerText) {
+        // 类型列索引
+        int index = -1;
+        int row = 1;
+        // 获取titleList和type、account的列索引
+        while (true){
+            // 获取第一行的title
+            String title = workSheet.getCellRange(row,1).getDisplayedText();
+            if(ExcelUtils.isNull(title)){
+                break;
+            }
+            // 取得accout和type的列索引
+            if(title.equalsIgnoreCase(headerText)){
+                index = row;
+            }
+            row++;
+        }
+        return index;
+    }
+
+    /**
      * 判断输入日期是否为【当前时间的上一个自然月】
      * 格式：yyyy/MM/dd
      */
@@ -157,6 +181,36 @@ public class ExcelUtils {
         return inputYear == lastMonthYear && inputMonth == lastMonthValue;
     }
 
+    private static final DateTimeFormatter DATE_FORMATTER =
+            new DateTimeFormatterBuilder()
+                    .appendOptional(DateTimeFormatter.ofPattern("yyyy/M/d"))   // 2025/4/1
+                    .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd")) // 2025-04-01
+                    .appendOptional(DateTimeFormatter.ofPattern("yyyy.M.d"))   // 2025.4.1
+                    .appendOptional(DateTimeFormatter.ofPattern("yyyyMMdd"))   // 20250401
+                    .appendOptional(DateTimeFormatter.ofPattern("M/d/yyyy"))
+                    .appendOptional(DateTimeFormatter.ofPattern("MM/dd/yyyy"))
+                    .toFormatter();
+    /**
+     * 获取月份
+     * @param dateStr
+     * @return
+     */
+    public static int getMonthValue(String dateStr) {
+        if(ExcelUtils.isNull(dateStr)){
+            return 0;
+        }
+        // 验证日期格式是否正确
+        try {
+            LocalDate.parse(dateStr, DATE_FORMATTER);
+        } catch (DateTimeParseException e) {
+            return 0;
+        }
+        // 解析输入日期
+        LocalDate inputDate = LocalDate.parse(dateStr, DATE_FORMATTER);
+        int month = inputDate.getMonthValue();
+        return month;
+    }
+
     public static int toInt(String str) {
         if(isNull(str)){
             return 0;
@@ -186,7 +240,7 @@ public class ExcelUtils {
             if(!ExcelUtils.isFileNameVaild(f.getName())){
                 continue;
             }
-            if(f.getName().contains(fileName)){
+            if(f.getName().toLowerCase().contains(fileName.toLowerCase())){
                 return f;
             }
         }
