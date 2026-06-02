@@ -1,7 +1,4 @@
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class TimeTableEntity {
 
@@ -13,13 +10,13 @@ public class TimeTableEntity {
     }
 
     public static class FlowPoint{
-        // 月份
-        public Set<Integer> topSport = new HashSet<>();
-        public Set<Integer> ya = new HashSet<>();
-        public Set<Integer> pousheng = new HashSet<>();
-        public Set<Integer> rpoc = new HashSet<>();
-        public Set<Integer>[] getPeArray(){
-            return new Set[]{topSport,ya,pousheng,rpoc};
+        // <子account,月份>
+        public Map<String,Integer> topSport = new HashMap<>();
+        public Map<String,Integer> ya = new HashMap<>();
+        public Map<String,Integer> pousheng = new HashMap<>();
+        public Map<String,Integer> rpoc = new HashMap<>();
+        public Map<String,Integer>[] getPeArray(){
+            return new Map[]{topSport,ya,pousheng,rpoc};
         }
 
     }
