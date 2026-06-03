@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class TimeTableEntity {
 
@@ -17,6 +18,37 @@ public class TimeTableEntity {
         public Map<String,Integer> rpoc = new HashMap<>();
         public Map<String,Integer>[] getPeArray(){
             return new Map[]{topSport,ya,pousheng,rpoc};
+        }
+
+        /**
+         * 经销商月份列表
+         * @return
+         */
+        public List<Integer>[] getPeMonthsListArray(){
+            return new List[]{getTopSportMonths(),getYaMonths(),getPoushengMonths(),getRpocMonths()};
+        }
+        public List<Integer> getTopSportMonths(){
+            return topSport.values().stream()
+                .sorted()
+                .collect(Collectors.toList());
+        }
+
+        public List<Integer> getYaMonths(){
+            return ya.values().stream()
+                    .sorted()
+                    .collect(Collectors.toList());
+        }
+
+        public List<Integer> getPoushengMonths(){
+            return pousheng.values().stream()
+                    .sorted()
+                    .collect(Collectors.toList());
+        }
+
+        public List<Integer> getRpocMonths(){
+            return rpoc.values().stream()
+                    .sorted()
+                    .collect(Collectors.toList());
         }
 
     }

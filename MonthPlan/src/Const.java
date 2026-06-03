@@ -10,6 +10,15 @@ public class Const {
     public static String TOTAL = "total";
     public static String KIDS_GB = "kids-gb";
     public static String KIDS_OTHERS = "kids-others";
+    // ML文件夹的文件使用
+    public static String COL_BU = "BU";
+    public static String COL_QTY = "数量";
+    public static String FOOTWEAR = "FOOTWEAR";
+    public static String APPAREL = "APPAREL";
+    public static String EQUIPMENT = "EQUIPMENT";
+    public static String SHEET_NDF = "NDF";
+    public static String SHEET_ML = "ML";
+
 
 
     public static class FileName{
@@ -19,6 +28,14 @@ public class Const {
         public static String ACTUAL_CREATE = "actual_create";
         public static String ML = "ML";
         public static String PROPOSAL = "proposal";
+        // pousheng
+        public static String PS = "PS";
+        // rpoc
+        public static String RPOC = "RPOC";
+        // topsports
+        public static String TPS = "TPS";
+        // ya
+        public static String YA = "YA";
     }
 
 }
