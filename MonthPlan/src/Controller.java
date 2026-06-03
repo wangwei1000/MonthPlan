@@ -37,8 +37,78 @@ public class Controller {
         TimeTableEntity timeTableEntity = getTimeTableEntity(timetableSheet);
         ActualCreateEntity actualCreateEntity = getActualCreateEntity(actualCreateSheet,timeTableEntity);
         ActualCreateEntity mlFolderEntity = getMLFolderEntity();
+        ActualCreateEntity proposalEntity = getProposalFolderEntity();
         System.out.println("开始抽取数据");
-        generateOutputExcel(timeTableEntity,actualCreateEntity,mlFolderEntity);
+        generateOutputExcel(timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity);
+    }
+
+    public static ActualCreateEntity getProposalFolderEntity(){
+        ActualCreateEntity entity = new ActualCreateEntity();
+        File mlFolder = new File(strInputFolder+ File.separator+Const.FileName.PROPOSAL);
+        Map<String,Integer> ftwQtyMap = new HashMap<>();
+        Map<String,Integer> appQtyMap = new HashMap<>();
+        Map<String,Integer> eqpQtyMap = new HashMap<>();
+        for (File file : mlFolder.listFiles()) {
+            // 文件头为.的不参与执行
+            if (!ExcelUtils.isFileNameVaild(file.getName())) {
+                continue;
+            }
+            // 打开文件
+            Workbook workbook = ExcelUtils.getWorkBookByFile(file);
+            Worksheet sheet = workbook.getWorksheets().get(0);
+            int row = 2;
+            // 两种取法
+            int peCol = ExcelUtils.getColumnIndexByHeader(sheet, Const.COL_DIVDESC);
+            if(peCol < 0){
+                peCol = ExcelUtils.getColumnIndexByHeader(sheet, Const.COL_PE);
+            }
+            String subChannel = "";
+            if(file.getName().contains(Const.POUSHENG)){
+                subChannel = Const.POUSHENG;
+            }else if(file.getName().contains(Const.RPOC)){
+                subChannel = Const.RPOC;
+            }else if(file.getName().contains(Const.GOODBABY)){
+                subChannel = Const.GOODBABY;
+            }else if(file.getName().contains(Const.HADDAD)){
+                subChannel = Const.HADDAD;
+            }else if(file.getName().contains(Const.TOPSPORTS)){
+                subChannel = Const.TOPSPORTS;
+            }
+            int qtyCol = ExcelUtils.getColumnIndexByHeader(sheet, Const.COL_RTV_QTY);
+            int ftwQty = 0;
+            int appQty = 0;
+            int eqpQty = 0;
+            while (true) {
+                // 鞋服配
+                String buCell = sheet.getCellRange(row, peCol).getDisplayedText();
+                String strQty = sheet.getCellRange(row, qtyCol).getDisplayedText();
+                int iQty = ExcelUtils.toInt(strQty);
+                if (ExcelUtils.isNull(buCell)) {
+                    break;
+                }
+                if (buCell.contains(Const.FOOTWEAR) || buCell.equalsIgnoreCase(Const.FTW)) {
+                    if(ftwQtyMap.containsKey(subChannel)){
+                        iQty += ftwQtyMap.get(subChannel);
+                    }
+                    ftwQtyMap.put(subChannel,iQty);
+                } else if (buCell.contains(Const.APPAREL) || buCell.equalsIgnoreCase(Const.APP)) {
+                    if(appQtyMap.containsKey(subChannel)){
+                        iQty += appQtyMap.get(subChannel);
+                    }
+                    appQtyMap.put(subChannel,iQty);
+                } else if (buCell.contains(Const.EQUIPMENT) || buCell.equalsIgnoreCase(Const.EQP)) {
+                    if(eqpQtyMap.containsKey(subChannel)){
+                        iQty += eqpQtyMap.get(subChannel);
+                    }
+                    eqpQtyMap.put(subChannel,iQty);
+                }
+                row++;
+            }
+        }
+        entity.ftwQtyMap = ftwQtyMap;
+        entity.appQtyMap = appQtyMap;
+        entity.eqpQtyMap = eqpQtyMap;
+        return entity;
     }
 
     public static ActualCreateEntity getMLFolderEntity(){
@@ -187,13 +257,14 @@ public class Controller {
     }
 
     public static void generateOutputExcel(TimeTableEntity timeTableEntity,ActualCreateEntity actualCreateEntity
-        ,ActualCreateEntity mlFolderEntity) {
+        ,ActualCreateEntity mlFolderEntity,ActualCreateEntity proposalEntity) {
         System.out.println("generateExcel");
         // 新建excel
         Workbook excel = new Workbook();
         excel.saveToFile(strOutputFolder+File.separator+"NSP return monthly plan-"+ExcelUtils.getTodayDate()+".xlsm");
-        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,Const.SHEET_NDF);
-        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,Const.SHEET_ML);
+        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_NDF);
+        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_ML);
+        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_PROPOSAL);
         // 删除默认的sheet页
         String[] sheetArr =new String[]{"Sheet1","Sheet2","Sheet3"};
         for(int i=0;i<sheetArr.length;i++){
@@ -204,7 +275,7 @@ public class Controller {
     }
 
     private static void addSheetsByName(Workbook excel, TimeTableEntity timeTableEntity, ActualCreateEntity actualCreateEntity
-        ,ActualCreateEntity mlFolderEntity,String sheetName){
+        ,ActualCreateEntity mlFolderEntity,ActualCreateEntity proposalEntity,String sheetName){
         Worksheet sheet = excel.createEmptySheet(sheetName);
         String[] bomArray = new String[]{Const.FTW,Const.APP,Const.EQP};
         String[] peArray = new String[]{Const.TOPSPORTS,Const.YA,Const.POUSHENG,Const.RPOC};
@@ -260,6 +331,16 @@ public class Controller {
                                 if(mList.contains(month)){
                                     cellVaule = accountQtyMap.get(peArray[peIndex]);
                                 }
+                            }else if(sheetName.equalsIgnoreCase(Const.SHEET_PROPOSAL)){
+                                // <YA，数量>
+                                Map<String,Integer> subQtyMap = proposalEntity.getDivisionArray()[bomIndex];
+                                // 月份列表
+                                cellVaule = getMonthQtyMap(subQtyMap,flowPoint.getPeArray()[peIndex]).get(month);
+                                // 月份列表
+//                                List<Integer> mList = flowPoint.getPeMonthsListArray()[peIndex];
+//                                if(mList.contains(month)){
+//                                    cellVaule = accountQtyMap.get(peArray[peIndex]);
+//                                }
                             }
                             if(cellVaule != 0){// 不显示0
                                 sheet.setCellValue(row, col, cellVaule+"");

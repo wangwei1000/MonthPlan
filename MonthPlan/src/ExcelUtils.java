@@ -113,7 +113,7 @@ public class ExcelUtils {
         // 获取titleList和type、account的列索引
         while (true){
             // 获取第一行的title
-            String title = workSheet.getCellRange(1,column).getDisplayedText();
+            String title = workSheet.getCellRange(1,column).getDisplayedText().trim();
             if(ExcelUtils.isNull(title)){
                 break;
             }

@@ -13,12 +13,18 @@ public class Const {
     // ML文件夹的文件使用
     public static String COL_BU = "BU";
     public static String COL_QTY = "数量";
+    public static String COL_DIVDESC = "DivDesc";
+    public static String COL_PE = "pe";
+    public static String COL_RTV_QTY = "RTV QTY";
+
     public static String FOOTWEAR = "FOOTWEAR";
     public static String APPAREL = "APPAREL";
     public static String EQUIPMENT = "EQUIPMENT";
     public static String SHEET_NDF = "NDF";
     public static String SHEET_ML = "ML";
-
+    public static String SHEET_PROPOSAL = "proposal";
+    public static String GOODBABY = "GOODBABY";
+    public static String HADDAD = "HADDAD";
 
 
     public static class FileName{
