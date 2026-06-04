@@ -8,6 +8,6 @@ public class Main {
     public static void main(String[] args) {
         // 创建output excel文件夹
         Controller.createOutputFolder();
-        Controller.dealMonthPlan();
+        Controller.dealMonthPlan(args);
     }
 }

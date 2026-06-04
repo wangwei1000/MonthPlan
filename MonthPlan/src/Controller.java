@@ -24,7 +24,7 @@ public class Controller {
     /**
      * 处理SBP计划
      */
-    public static void dealMonthPlan() {
+    public static void dealMonthPlan(String[] args) {
         File timetableFile = ExcelUtils.getFile(strInputFolder,Const.FileName.TIME_TABLE);
         Workbook timetableWorkbook = ExcelUtils.getWorkBookByFile(timetableFile);
         // 第一个sheet
@@ -35,11 +35,23 @@ public class Controller {
         // 第一个sheet
         Worksheet actualCreateSheet = actualCreateWorkbook.getWorksheets().get(0);
         TimeTableEntity timeTableEntity = getTimeTableEntity(timetableSheet);
-        ActualCreateEntity actualCreateEntity = getActualCreateEntity(actualCreateSheet,timeTableEntity);
-        ActualCreateEntity mlFolderEntity = getMLFolderEntity();
-        ActualCreateEntity proposalEntity = getProposalFolderEntity();
+        ActualCreateEntity actualCreateEntity = null;
+        ActualCreateEntity mlFolderEntity = null;
+        ActualCreateEntity proposalEntity = null;
+        if(args == null){
+            System.out.println("缺少参数！");
+            return;
+        }
+        if(args[0].equalsIgnoreCase("1")){
+            actualCreateEntity = getActualCreateEntity(actualCreateSheet,timeTableEntity);
+        }else if(args[0].equalsIgnoreCase("2")){
+            mlFolderEntity = getMLFolderEntity();
+        } else if (args[0].equalsIgnoreCase("3")) {
+            proposalEntity = getProposalFolderEntity();
+        }
+
         System.out.println("开始抽取数据");
-        generateOutputExcel(timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity);
+        generateOutputExcel(timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,args);
     }
 
     public static ActualCreateEntity getProposalFolderEntity(){
@@ -257,14 +269,21 @@ public class Controller {
     }
 
     public static void generateOutputExcel(TimeTableEntity timeTableEntity,ActualCreateEntity actualCreateEntity
-        ,ActualCreateEntity mlFolderEntity,ActualCreateEntity proposalEntity) {
+        ,ActualCreateEntity mlFolderEntity,ActualCreateEntity proposalEntity,String[] args) {
         System.out.println("generateExcel");
         // 新建excel
         Workbook excel = new Workbook();
-        excel.saveToFile(strOutputFolder+File.separator+"NSP return monthly plan-"+ExcelUtils.getTodayDate()+".xlsm");
-        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_NDF);
-        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_ML);
-        addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_PROPOSAL);
+        excel.saveToFile(strOutputFolder+File.separator+"NSP return monthly plan-"
+                +ExcelUtils.getTodayDate()+"-"+args[0]+".xlsm");
+        if(actualCreateEntity != null){
+            addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_NDF);
+        }
+        if(mlFolderEntity != null){
+            addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_ML);
+        }
+        if(proposalEntity != null){
+            addSheetsByName(excel,timeTableEntity,actualCreateEntity,mlFolderEntity,proposalEntity,Const.SHEET_PROPOSAL);
+        }
         // 删除默认的sheet页
         String[] sheetArr =new String[]{"Sheet1","Sheet2","Sheet3"};
         for(int i=0;i<sheetArr.length;i++){
